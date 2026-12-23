@@ -1,0 +1,659 @@
+{
+  "name": "europe-young-people-not-in-work-or-study",
+  "title": "Young Europeans Not in Work or Education",
+  "description": "The share of people aged 15 to 29 who are not in work, education or training in 35 European countries, for men and women, each year since 2000. Italy's fell from 23% in 2021 to 13% in 2025.",
+  "keywords": [
+    "neet rate by country",
+    "young people not in work or education",
+    "neet europe",
+    "youth unemployment europe",
+    "youth inactivity",
+    "young women out of work",
+    "italy neet rate",
+    "eurostat neet"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "DataHub's compilation and documentation only; Eurostat's figures remain under Eurostat's own reuse policy"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, young people neither in employment nor in education and training (edat_lfse_20)",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_20/default/table?lang=en"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 900,
+    "gate": {
+      "minRows": 2592,
+      "maxKeyLoss": 0,
+      "dateField": "year"
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/young-people-not-in-work-or-study.csv",
+      "name": "young-people-not-in-work-or-study",
+      "title": "Young people not in work, education or training, by country, year and sex",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country, or the European Union (its 27 members today).",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Eurostat's code. Greece is EL.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year. Figures are averages over the year.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "sex",
+            "type": "string",
+            "description": "all, women or men.",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "all",
+                "women",
+                "men"
+              ]
+            }
+          },
+          {
+            "name": "percent",
+            "type": "number",
+            "description": "People aged 15 to 29 who have no job and had no education or training in the four weeks before the survey, as a percentage of everyone that age. Blank where Eurostat holds the figure back as unreliable."
+          },
+          {
+            "name": "unemployed_percent",
+            "type": "number",
+            "description": "The part of percent who are looking for work and could start soon, as a percentage of everyone aged 15 to 29."
+          },
+          {
+            "name": "outside_labour_force_percent",
+            "type": "number",
+            "description": "The part of percent who are not looking for work or could not start soon, as a percentage of everyone aged 15 to 29."
+          },
+          {
+            "name": "would_like_to_work_percent",
+            "type": "number",
+            "description": "The part of percent who say they would like to work, whether or not they are looking, as a percentage of everyone aged 15 to 29. It overlaps with the two columns before it."
+          },
+          {
+            "name": "series_break",
+            "type": "string",
+            "description": "yes where Eurostat marks a break, so that the figure can't be compared safely with the year before. Every country in the survey before 2021 has one in 2021.",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
+          },
+          {
+            "name": "low_reliability",
+            "type": "string",
+            "description": "yes where Eurostat marks percent as unreliable because few people were surveyed; breakdown where only one or more of the three columns after it are marked; no otherwise.",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "yes",
+                "breakdown",
+                "no"
+              ]
+            }
+          },
+          {
+            "name": "different_definition",
+            "type": "string",
+            "description": "yes where Eurostat says the country uses a different definition (Spain and France since 2021), no otherwise.",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
+          }
+        ],
+        "primaryKey": [
+          "country_code",
+          "year",
+          "sex"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "italy-fall",
+      "title": "In Italy, the share of young people neither working nor studying fell from 23% to 13% in four years",
+      "description": "Italy had the highest share in the EU in 2021 and the fourth highest in 2025. The EU's share went from 13% to 11%. Grey lines are the other EU countries. The survey changed in 2021, so the lines stop and start again there: don't compare one side with the other.",
+      "resources": [
+        "young-people-not-in-work-or-study"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 380,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "datum.percent === null || datum.percent === '' ? null : toNumber(datum.percent)",
+            "as": "pct"
+          },
+          {
+            "filter": "datum.sex === 'all' && datum.yr >= 2002 && isValid(datum.pct)"
+          },
+          {
+            "filter": "indexof(['Iceland', 'Norway', 'Switzerland', 'Bosnia and Herzegovina', 'Montenegro', 'North Macedonia', 'Serbia', 'Türkiye'], datum.country) < 0"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "calculate": "datum.yr < 2021 ? 'before' : 'after'",
+            "as": "survey"
+          },
+          {
+            "calculate": "datum.country === 'Italy' ? 'Italy' : datum.country === 'European Union' ? 'EU' : 'other'",
+            "as": "grp"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "title": null,
+            "scale": {
+              "zero": false,
+              "nice": false
+            },
+            "axis": {
+              "format": "d",
+              "tickCount": 8,
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "pct",
+            "type": "quantitative",
+            "title": "People aged 15 to 29 not in work, education or training, %",
+            "scale": {
+              "domain": [
+                0,
+                35
+              ]
+            },
+            "axis": {
+              "tickCount": 7
+            }
+          }
+        },
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.grp === 'other'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "color": "#d3d7dd",
+              "strokeWidth": 1.2
+            },
+            "encoding": {
+              "detail": [
+                {
+                  "field": "country"
+                },
+                {
+                  "field": "survey"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.grp !== 'other'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 3
+            },
+            "encoding": {
+              "detail": [
+                {
+                  "field": "survey"
+                }
+              ],
+              "color": {
+                "field": "grp",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "Italy",
+                    "EU"
+                  ],
+                  "range": [
+                    "#2563eb",
+                    "#111827"
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "title": "Place"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "pct",
+                  "type": "quantitative",
+                  "title": "%",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.grp === 'Italy' && (datum.yr === 2021 || datum.yr === datum.last)"
+              },
+              {
+                "calculate": "format(datum.pct, '.0f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "layer": [
+              {
+                "mark": {
+                  "type": "point",
+                  "filled": true,
+                  "size": 60,
+                  "color": "#2563eb",
+                  "opacity": 1
+                }
+              },
+              {
+                "transform": [
+                  {
+                    "filter": "datum.yr === 2021"
+                  }
+                ],
+                "mark": {
+                  "type": "text",
+                  "dy": -13,
+                  "dx": 6,
+                  "fontSize": 13,
+                  "fontWeight": "bold",
+                  "color": "#2563eb"
+                },
+                "encoding": {
+                  "text": {
+                    "field": "lab"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === datum.last && (datum.grp !== 'other' || datum.country === 'Romania')"
+              },
+              {
+                "calculate": "(datum.grp === 'EU' ? 'EU' : datum.country) + ' ' + format(datum.pct, '.0f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "fontSize": 13,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              },
+              "color": {
+                "condition": [
+                  {
+                    "test": "datum.grp === 'Italy'",
+                    "value": "#2563eb"
+                  },
+                  {
+                    "test": "datum.grp === 'EU'",
+                    "value": "#111827"
+                  }
+                ],
+                "value": "#8b929d"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country === 'Italy' && datum.yr === 2021"
+              },
+              {
+                "calculate": "2020.5",
+                "as": "brk"
+              },
+              {
+                "calculate": "0",
+                "as": "bot"
+              },
+              {
+                "calculate": "34",
+                "as": "top"
+              }
+            ],
+            "layer": [
+              {
+                "mark": {
+                  "type": "rule",
+                  "color": "#8b929d",
+                  "strokeDash": [
+                    4,
+                    4
+                  ]
+                },
+                "encoding": {
+                  "x": {
+                    "field": "brk",
+                    "type": "quantitative"
+                  },
+                  "y": {
+                    "field": "bot",
+                    "type": "quantitative"
+                  },
+                  "y2": {
+                    "field": "top"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "text",
+                  "align": "right",
+                  "dx": -7,
+                  "fontSize": 12,
+                  "color": "#4b5563"
+                },
+                "encoding": {
+                  "x": {
+                    "field": "brk",
+                    "type": "quantitative"
+                  },
+                  "y": {
+                    "field": "top",
+                    "type": "quantitative"
+                  },
+                  "text": {
+                    "value": "Survey changed in 2021"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "women-and-men",
+      "title": "Young women are more likely than young men to be out of work and education in 29 of 35 countries",
+      "description": "The widest gaps are in Türkiye, where the share is 37% for women and 16% for men, and Romania, 25% and 14%. In Czechia it is 12% and 4.5%. In Estonia, Belgium, Finland, Lithuania, Portugal and Iceland, men have the higher share. Ages 15 to 29, in 2025.",
+      "resources": [
+        "young-people-not-in-work-or-study"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": {
+          "step": 19
+        },
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "datum.percent === null || datum.percent === '' ? null : toNumber(datum.percent)",
+            "as": "pct"
+          },
+          {
+            "filter": "datum.yr === 2025 && isValid(datum.pct) && datum.sex !== 'all'"
+          },
+          {
+            "calculate": "datum.sex === 'women' ? datum.pct : null",
+            "as": "w"
+          },
+          {
+            "calculate": "datum.sex === 'men' ? datum.pct : null",
+            "as": "m"
+          },
+          {
+            "aggregate": [
+              {
+                "op": "max",
+                "field": "w",
+                "as": "w"
+              },
+              {
+                "op": "max",
+                "field": "m",
+                "as": "m"
+              }
+            ],
+            "groupby": [
+              "country"
+            ]
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "country",
+            "type": "nominal",
+            "title": null,
+            "sort": {
+              "field": "w",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "ticks": false,
+              "domain": false,
+              "labelPadding": 8,
+              "labelFontWeight": {
+                "condition": {
+                  "test": "datum.value === 'European Union'",
+                  "value": "bold"
+                },
+                "value": "normal"
+              }
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "rule",
+              "strokeWidth": 3,
+              "color": "#d3d7dd"
+            },
+            "encoding": {
+              "x": {
+                "field": "m",
+                "type": "quantitative",
+                "title": "People aged 15 to 29 not in work, education or training, 2025, %",
+                "scale": {
+                  "domain": [
+                    0,
+                    42
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "tickCount": 8,
+                  "orient": "bottom"
+                }
+              },
+              "x2": {
+                "field": "w"
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 75,
+              "opacity": 1,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "m",
+                "type": "quantitative"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "title": "Place"
+                },
+                {
+                  "field": "m",
+                  "type": "quantitative",
+                  "title": "Men, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 75,
+              "opacity": 1,
+              "color": "#2563eb"
+            },
+            "encoding": {
+              "x": {
+                "field": "w",
+                "type": "quantitative"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "title": "Place"
+                },
+                {
+                  "field": "w",
+                  "type": "quantitative",
+                  "title": "Women, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country === 'Türkiye'"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "right",
+              "dx": -9,
+              "fontSize": 13,
+              "fontWeight": "bold",
+              "color": "#6b7280"
+            },
+            "encoding": {
+              "x": {
+                "field": "m",
+                "type": "quantitative"
+              },
+              "text": {
+                "value": "Men"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country === 'Türkiye'"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "fontSize": 13,
+              "fontWeight": "bold",
+              "color": "#2563eb"
+            },
+            "encoding": {
+              "x": {
+                "field": "w",
+                "type": "quantitative"
+              },
+              "text": {
+                "value": "Women"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,13 +1,13 @@
-In Italy, the share of people aged 15 to 29 who are not in work, education or training fell from 23% in 2021 to 13% in 2025. This dataset gives that share for 35 European countries and the EU, each year since 2000, for men and women. It is often called the NEET rate.
+In Italy, the share of people aged 15 to 29 who are not in work, education or training fell from 23% in 2021 to 13% in 2025. This dataset gives that share for 35 European countries and the EU, since 2000 for most of them, for men and women. It is often called the NEET rate.
 
 Updated annually, after Eurostat publishes a new year. The latest figures are for 2025.
 
 ## What stands out
 
-- **Italy's fall is the biggest since 2021.** It went from the highest share in the EU to the fourth highest, behind Romania, Bulgaria and Greece.
+- **Italy's fall since 2021 is the biggest in percentage points,** almost 10. It went from the highest share in the EU to the fourth highest, just behind Bulgaria and Greece. 2021 wasn't a one-off: in Eurostat's adjusted table Italy's share was already 22% in 2019, and peaked at 26% in 2014.
 - **In the EU as a whole it is about one young person in nine:** 11% in 2025, down from 13% in 2021. The EU's [goal](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Statistics_on_young_people_neither_in_employment_nor_in_education_or_training) is 9% by 2030, and nine member countries are already there.
 - **The range is wide.** The share was 4% in Iceland and 5% in the Netherlands in 2025, 19% in Romania and 26% in Türkiye.
-- **Women have the higher share in 29 of 35 countries.** In Türkiye it is 37% for women and 16% for men. In Czechia it is 12% and 4.5%.
+- **Women have the higher share in 29 of 35 countries.** In Türkiye it is 37% for women and 16% for men. In Czechia it is 12% and 4.5%. But in 15 of the 35 the gap is one percentage point or less, and in Spain, Lithuania and Portugal the two are about the same.
 - **Most of these young people say they would like to work.** That is so for more than six in ten across the EU. Fewer than four in ten are counted as unemployed, which means looking for a job and able to start soon.
 - **Finland's share has risen,** from 9% in 2021 to 11% in 2025.
 
@@ -17,7 +17,7 @@ Everyone aged 15 to 29 who has no job and had no education or training in the fo
 
 ## Data
 
-`data/young-people-not-in-work-or-study.csv` has one row per country, year and sex (`all`, `women`, `men`). `percent` is the share of everyone that age. Three more columns split out those who are unemployed, those outside the labour force, and those who would like to work, who overlap with the other two.
+`data/young-people-not-in-work-or-study.csv` has one row per country, year and sex (`all`, `women`, `men`). `percent` is the share of people that age, leaving out those who didn't answer the question about education. Three more columns split out those who are unemployed, those outside the labour force, and those who would like to work, who overlap with the other two. Most countries start in 2000 to 2002. The EU's figure starts in 2002, Norway in 2003, North Macedonia and Türkiye in 2006, Serbia in 2010, Montenegro in 2011, and Bosnia and Herzegovina in 2021.
 
 ## Caveats
 
@@ -39,4 +39,4 @@ Licence: free to reuse with credit. [Eurostat's notice](https://ec.europa.eu/eur
 
 ## Upkeep
 
-Living: a [GitHub Actions workflow](https://github.com/datasets/europe-young-people-not-in-work-or-study/blob/main/.github/workflows/update.yml) downloads the table on the 22nd of January, May and September. To refresh by hand, run `scripts/fetch.py` and then `scripts/build.py` (Python 3, standard library only).
+Living: a [GitHub Actions workflow](https://github.com/datasets/europe-neet-rate/blob/main/.github/workflows/update.yml) downloads the table on the 22nd of January, May and September. To refresh by hand, run `scripts/fetch.py` and then `scripts/build.py` (Python 3, standard library only).

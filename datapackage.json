@@ -1,7 +1,7 @@
 {
-  "name": "europe-young-people-not-in-work-or-study",
-  "title": "Young Europeans Not in Work or Education",
-  "description": "The share of people aged 15 to 29 who are not in work, education or training in 35 European countries, for men and women, each year since 2000. Italy's fell from 23% in 2021 to 13% in 2025.",
+  "name": "europe-neet-rate",
+  "title": "Young Europeans Not in Work or Education (NEET Rate)",
+  "description": "The share of people aged 15 to 29 who are not in work, education or training in 35 European countries, for men and women, since 2000 for most of them. Italy's fell from 23% in 2021 to 13% in 2025.",
   "keywords": [
     "neet rate by country",
     "young people not in work or education",
@@ -154,7 +154,7 @@
     {
       "name": "italy-fall",
       "title": "In Italy, the share of young people neither working nor studying fell from 23% to 13% in four years",
-      "description": "Italy had the highest share in the EU in 2021 and the fourth highest in 2025. The EU's share went from 13% to 11%. Grey lines are the other EU countries. The survey changed in 2021, so the lines stop and start again there: don't compare one side with the other.",
+      "description": "Italy had the EU's highest share in 2021 and the fourth highest in 2025. The EU's went from 13% to 11%. Romania now has the highest in the EU and the Netherlands the lowest. The survey changed in 2021, so the lines stop and start again there: don't compare one side with the other.",
       "resources": [
         "young-people-not-in-work-or-study"
       ],
@@ -175,7 +175,7 @@
             "filter": "datum.sex === 'all' && datum.yr >= 2002 && isValid(datum.pct)"
           },
           {
-            "filter": "indexof(['Iceland', 'Norway', 'Switzerland', 'Bosnia and Herzegovina', 'Montenegro', 'North Macedonia', 'Serbia', 'Türkiye'], datum.country) < 0"
+            "filter": "indexof(['Italy', 'European Union', 'Romania', 'Netherlands'], datum.country) >= 0"
           },
           {
             "joinaggregate": [
@@ -234,8 +234,8 @@
             ],
             "mark": {
               "type": "line",
-              "color": "#d3d7dd",
-              "strokeWidth": 1.2
+              "color": "#a3aab5",
+              "strokeWidth": 2
             },
             "encoding": {
               "detail": [
@@ -344,7 +344,7 @@
           {
             "transform": [
               {
-                "filter": "datum.yr === datum.last && (datum.grp !== 'other' || datum.country === 'Romania')"
+                "filter": "datum.yr === datum.last && datum.country"
               },
               {
                 "calculate": "(datum.grp === 'EU' ? 'EU' : datum.country) + ' ' + format(datum.pct, '.0f') + '%'",
@@ -449,7 +449,7 @@
     {
       "name": "women-and-men",
       "title": "Young women are more likely than young men to be out of work and education in 29 of 35 countries",
-      "description": "The widest gaps are in Türkiye, where the share is 37% for women and 16% for men, and Romania, 25% and 14%. In Czechia it is 12% and 4.5%. In Estonia, Belgium, Finland, Lithuania, Portugal and Iceland, men have the higher share. Ages 15 to 29, in 2025.",
+      "description": "The widest gaps in percentage points are in Türkiye, 37% for women and 16% for men, and Romania, 25% and 14%. In 15 of the 35 countries the gap is one point or less, and in Spain, Lithuania and Portugal the two are about the same. Ages 15 to 29, in 2025.",
       "resources": [
         "young-people-not-in-work-or-study"
       ],

@@ -41,5 +41,5 @@ jobs:
           git push origin HEAD:main
           git diff --stat HEAD~1 -- data/ > /tmp/stat.txt
           if ! gh issue list --state open --search "in:title quoted figures" --json number -q '.[0].number' | grep -q .; then
-            gh issue create --title "europe-young-people-not-in-work-or-study data refreshed: update the quoted figures" --body "The refresh found new source data; the data gate passed and the data is on main. For an agent (no human review needed): update README.md (lede, What stands out), the datapackage.json description and the view title, and fact-check any changed headline number. This issue stays open across refreshes; close it after updating. Latest diff: $(cat /tmp/stat.txt)"
+            gh issue create --title "europe-neet-rate data refreshed: update the quoted figures" --body "The refresh found new source data; the data gate passed and the data is on main. For an agent (no human review needed): update README.md (lede, What stands out), the datapackage.json description and the view title, and fact-check any changed headline number. This issue stays open across refreshes; close it after updating. Latest diff: $(cat /tmp/stat.txt)"
           fi
